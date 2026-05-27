@@ -278,7 +278,7 @@ internal sealed class LetterTemplateService
         body.Append(new SectionProperties(
             new PageSize() { Width = 12240U, Height = 15840U },
             new PageMargin() { Top = 900, Right = 900, Bottom = 900, Left = 900, Header = 450U, Footer = 450U, Gutter = 0U }));
-        
+
         // Логотип вверху по центру (узкий)
         body.Append(CreateCenteredLogoBlock(mainDocumentPart));
         body.Append(CreateParagraph(string.Empty, JustificationValues.Center, 12));
@@ -380,7 +380,23 @@ internal sealed class LetterTemplateService
 
     private static Paragraph CreateCenteredLogoBlock(MainDocumentPart mainDocumentPart)
     {
+        // Ищем логотип в шаблонах, а также в корне приложения и в родительской папке (если пользователь положил туда logo.png)
         string logoPath = Path.Combine(TemplatesDirectory, "logo.png");
+
+        if (!File.Exists(logoPath))
+        {
+            string alt1 = Path.Combine(AppContext.BaseDirectory, "logo.png");
+            string alt2 = Path.Combine(AppContext.BaseDirectory, "..", "logo.png");
+
+            if (File.Exists(alt1))
+            {
+                logoPath = alt1;
+            }
+            else if (File.Exists(Path.GetFullPath(alt2)))
+            {
+                logoPath = Path.GetFullPath(alt2);
+            }
+        }
 
         if (!File.Exists(logoPath))
         {
